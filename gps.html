@@ -269,6 +269,42 @@ footer {
 
     </div>
 
+                <!-- VELOCÍMETRO DIGITAL -->
+
+<div class="estatisticas">
+
+    <div class="card">
+
+        <strong id="atualGPS">
+            —
+        </strong>
+
+        <small>ATUAL · km/h</small>
+
+    </div>
+
+    <div class="card">
+
+        <strong id="mediaGPS">
+            —
+        </strong>
+
+        <small>MÉDIA · km/h</small>
+
+    </div>
+
+    <div class="card">
+
+        <strong id="maxGPS">
+            —
+        </strong>
+
+        <small>MÁXIMA · km/h</small>
+
+    </div>
+
+</div>
+
     <!-- MAPA -->
 
     <div id="mapa"></div>
@@ -478,9 +514,144 @@ async function abrirGPS() {
 
         ) + " km";
 
+            // VELOCÍMETRO DIGITAL
+
+let velocidade = null;
+
+let validade = 0;
+
+// CAPTURAR VELOCIDADE DO GPS
+
+function medir(pos) {
+
+    const {
+
+        speed,
+
+        accuracy
+
+    } = pos.coords;
+
+    velocidade = null;
+
+    // IGNORAR LEITURAS IMPRECISAS
+
+    if (
+
+        accuracy > 50 ||
+
+        !Number.isFinite(speed) ||
+
+        speed < 0 ||
+
+        speed > 70 ||
+
+        Date.now() - pos.timestamp > 8000
+
+    ) {
+
+        return;
+
+    }
+
+    // CONVERTER METROS POR SEGUNDO PARA KM/H
+
+    velocidade = speed * 3.6;
+
+    validade = pos.timestamp + 8000;
+
+    // REGISTRAR VELOCIDADE MÁXIMA
+
+    v.maxima = Math.max(
+
+        v.maxima ?? 0,
+
+        velocidade
+
+    );
+
+}
+
+// ATUALIZAR VELOCÍMETRO
+
+function atualizarVelocidades() {
+
+    if (!ativo()) {
+
+        velocidade = null;
+
+    }
+
+    const r = v.inicio || ativo()
+
+        ? v
+
+        : banco.historico[lista.value];
+
+    const ms = r === v
+
+        ? duracao()
+
+        : r?.ms;
+
+    // FORMATAR NÚMEROS
+
+    const formato = x =>
+
+        Number.isFinite(x)
+
+        ? x.toFixed(1).replace(".", ",")
+
+        : "—";
+
+    // VELOCIDADE ATUAL
+
+    $g("atualGPS").textContent =
+
+        Date.now() < validade
+
+        ? formato(velocidade)
+
+        : "—";
+
+    // VELOCIDADE MÉDIA
+
+    $g("mediaGPS").textContent =
+
+        ms > 0
+
+        ? formato(r.m * 3600 / ms)
+
+        : "—";
+
+    // VELOCIDADE MÁXIMA
+
+    $g("maxGPS").textContent =
+
+        formato(r?.maxima);
+
+}
+
+// ATUALIZAR HISTÓRICO
+
+lista.addEventListener(
+
+    "change",
+
+    atualizarVelocidades
+
+);
+
+// ATUALIZAÇÃO AUTOMÁTICA
+
+setInterval(atualizarVelocidades, 1000);
+
+
     // ATUALIZAR PAINEL
 
     function painel() {
+
+        atualizarVelocidades();
 
         const s = Math.floor(
             duracao() / 1000
@@ -733,6 +904,10 @@ async function abrirGPS() {
                         } = pos.coords;
 
                         const t = pos.timestamp;
+
+                        if (ultimo && t <= ultimo.t) return;
+
+                            medir(pos);
 
                         // IGNORAR SINAL FRACO
 
