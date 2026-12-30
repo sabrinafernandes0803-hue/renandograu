@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -18,6 +18,10 @@ href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 @font-face {
     font-family: Barlow;
     src: url(Barlow.ttf);
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
@@ -69,15 +73,15 @@ h2 {
 
 .estatisticas {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin: 20px 0;
+    margin: 16px 0;
 }
 
 .card {
     background: #1c1d21;
     border-radius: 12px;
-    padding: 20px 10px;
+    padding: 20px 8px;
     text-align: center;
     border-bottom: 3px solid #ffb516;
 }
@@ -88,6 +92,7 @@ h2 {
     font-size: 32px;
     color: #ffb516;
     margin-bottom: 8px;
+    overflow-wrap: anywhere;
 }
 
 .card small {
@@ -98,7 +103,8 @@ h2 {
 #mapa {
     height: 450px;
     border-radius: 15px;
-    margin-bottom: 20px;
+    margin: 20px 0;
+    overflow: hidden;
 }
 
 .botoes {
@@ -121,6 +127,11 @@ button:hover {
     opacity: 0.85;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 #acao {
     background: #ffb516;
     color: #111;
@@ -137,6 +148,18 @@ button:hover {
     color: #ffb516;
 }
 
+#enviarGPS {
+    background: #ffb516;
+    color: #111;
+}
+
+#restaurarGPS {
+    background: transparent;
+    color: #ffb516;
+    border: 1px solid #ffb516;
+    margin-top: 12px;
+}
+
 .informacao {
     background: #1c1d21;
     border-left: 4px solid #ffb516;
@@ -146,6 +169,11 @@ button:hover {
     color: #ccc;
     line-height: 1.6;
     font-size: 14px;
+}
+
+#avisoGPS {
+    color: #ffb516;
+    overflow-wrap: anywhere;
 }
 
 select {
@@ -194,7 +222,7 @@ footer {
     }
 
     .card small {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .estatisticas {
@@ -202,7 +230,12 @@ footer {
     }
 
     #mapa {
-        height: 380px;
+        height: 360px;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 15px 8px;
     }
 
 }
@@ -233,77 +266,47 @@ footer {
 
 <main hidden>
 
-    <!-- ESTATÍSTICAS -->
+    <!-- PAINEL PRINCIPAL -->
 
     <div class="estatisticas">
 
         <div class="card">
-
-            <strong id="km">
-                0,00 km
-            </strong>
-
+            <strong id="km">0,00 km</strong>
             <small>DISTÂNCIA</small>
-
         </div>
 
         <div class="card">
-
-            <strong id="tempo">
-                00:00:00
-            </strong>
-
+            <strong id="tempo">00:00:00</strong>
             <small>TEMPO ATIVO</small>
-
         </div>
 
         <div class="card">
-
-            <strong id="n">
-                0
-            </strong>
-
+            <strong id="n">0</strong>
             <small>PONTOS GPS</small>
-
         </div>
 
     </div>
 
-                <!-- VELOCÍMETRO DIGITAL -->
+    <!-- VELOCÍMETRO -->
 
-<div class="estatisticas">
+    <div class="estatisticas">
 
-    <div class="card">
+        <div class="card">
+            <strong id="atualGPS">—</strong>
+            <small>ATUAL · km/h</small>
+        </div>
 
-        <strong id="atualGPS">
-            —
-        </strong>
+        <div class="card">
+            <strong id="mediaGPS">—</strong>
+            <small>MÉDIA · km/h</small>
+        </div>
 
-        <small>ATUAL · km/h</small>
-
-    </div>
-
-    <div class="card">
-
-        <strong id="mediaGPS">
-            —
-        </strong>
-
-        <small>MÉDIA · km/h</small>
+        <div class="card">
+            <strong id="maxGPS">—</strong>
+            <small>MÁXIMA · km/h</small>
+        </div>
 
     </div>
-
-    <div class="card">
-
-        <strong id="maxGPS">
-            —
-        </strong>
-
-        <small>MÁXIMA · km/h</small>
-
-    </div>
-
-</div>
 
     <!-- MAPA -->
 
@@ -325,19 +328,24 @@ footer {
 
     <div class="informacao">
 
-        📍 Mantenha a localização ativada e
-        esta página visível durante a viagem.
+        📍 Mantenha a localização ativada,
+        a tela ligada e esta página visível.
 
         <br><br>
 
-        Utilize os controles somente com a moto
-        parada.
+        Utilize os controles somente com
+        a moto parada.
 
         <br><br>
 
-        Nesta versão, os percursos ficam salvos
-        neste navegador. O OpenStreetMap recebe
-        solicitações das imagens da área exibida.
+        Os percursos são salvos neste navegador.
+        Você também pode enviá-los para sua
+        conta na nuvem.
+
+        <br><br>
+
+        O OpenStreetMap recebe solicitações
+        das imagens da área exibida.
 
     </div>
 
@@ -356,6 +364,34 @@ footer {
         <button id="baixar">
             📥 Baixar percurso em GeoJSON
         </button>
+
+    </div>
+
+    <!-- NUVEM -->
+
+    <div class="informacao" id="nuvem">
+
+        <h2>☁️ Meus percursos na nuvem</h2>
+
+        <p>
+            Guarde seus trajetos e recupere suas
+            aventuras em outros aparelhos.
+        </p>
+
+        <p>
+            O envio inclui as coordenadas
+            do percurso realizado.
+        </p>
+
+        <button id="enviarGPS" hidden>
+            ☁️ Salvar percurso na nuvem
+        </button>
+
+        <button id="restaurarGPS">
+            📥 Recuperar meus percursos
+        </button>
+
+        <p id="avisoGPS" role="status"></p>
 
     </div>
 
@@ -384,6 +420,8 @@ footer {
 
 "use strict";
 
+// ELEMENTOS DA PÁGINA
+
 const $g = id => document.getElementById(id);
 
 const dizer = texto => {
@@ -392,9 +430,23 @@ const dizer = texto => {
 
 };
 
-// INICIAR GPS
+// INICIAR APLICAÇÃO
 
 async function abrirGPS() {
+
+    // VERIFICAR CONEXÃO
+
+    if (typeof clienteSupabase === "undefined") {
+
+        throw Error("Confira o arquivo supabase.js.");
+
+    }
+
+    if (!window.L) {
+
+        throw Error("Não foi possível carregar o mapa.");
+
+    }
 
     // VERIFICAR LOGIN
 
@@ -422,8 +474,13 @@ async function abrirGPS() {
     const novo = () => ({
 
         inicio: null,
+
         ms: 0,
+
         m: 0,
+
+        maxima: null,
+
         pontos: []
 
     });
@@ -433,6 +490,7 @@ async function abrirGPS() {
         || {
 
             ativo: novo(),
+
             historico: []
 
         };
@@ -447,17 +505,42 @@ async function abrirGPS() {
 
     let geracao = 0;
 
+    let velocidade = null;
+
+    let validade = 0;
+
+    let ocupado = false;
+
     const botao = $g("acao");
 
     const lista = $g("lista");
+
+    const nuvem = $g("nuvem");
+
+    const enviar = $g("enviarGPS");
+
+    const recuperar = $g("restaurarGPS");
+
+    const aviso = texto => {
+
+        $g("avisoGPS").textContent = texto;
+
+    };
+
+    const tabela = () =>
+
+        clienteSupabase.from("percursos_gps");
 
     document.querySelector("main").hidden = false;
 
     // CRIAR MAPA
 
     const mapa = L.map("mapa").setView(
+
         [-14, -52],
+
         4
+
     );
 
     L.tileLayer(
@@ -481,7 +564,7 @@ async function abrirGPS() {
 
     let marcador;
 
-    // VERIFICAR GRAVAÇÃO
+    // VERIFICAR SE ESTÁ GRAVANDO
 
     const ativo = () => vigia !== null;
 
@@ -492,12 +575,14 @@ async function abrirGPS() {
         v.ms + (
 
             inicio
+
             ? Math.max(0, Date.now() - inicio)
+
             : 0
 
         );
 
-    // FORMATAR QUILOMETRAGEM
+    // FORMATAR DISTÂNCIA
 
     const km = r =>
 
@@ -508,144 +593,130 @@ async function abrirGPS() {
             {
 
                 minimumFractionDigits: 2,
+
                 maximumFractionDigits: 2
 
             }
 
         ) + " km";
 
-            // VELOCÍMETRO DIGITAL
+    // VELOCÍMETRO DIGITAL
 
-let velocidade = null;
+    function medir(pos) {
 
-let validade = 0;
+        const {
 
-// CAPTURAR VELOCIDADE DO GPS
+            speed,
 
-function medir(pos) {
+            accuracy
 
-    const {
-
-        speed,
-
-        accuracy
-
-    } = pos.coords;
-
-    velocidade = null;
-
-    // IGNORAR LEITURAS IMPRECISAS
-
-    if (
-
-        accuracy > 50 ||
-
-        !Number.isFinite(speed) ||
-
-        speed < 0 ||
-
-        speed > 70 ||
-
-        Date.now() - pos.timestamp > 8000
-
-    ) {
-
-        return;
-
-    }
-
-    // CONVERTER METROS POR SEGUNDO PARA KM/H
-
-    velocidade = speed * 3.6;
-
-    validade = pos.timestamp + 8000;
-
-    // REGISTRAR VELOCIDADE MÁXIMA
-
-    v.maxima = Math.max(
-
-        v.maxima ?? 0,
-
-        velocidade
-
-    );
-
-}
-
-// ATUALIZAR VELOCÍMETRO
-
-function atualizarVelocidades() {
-
-    if (!ativo()) {
+        } = pos.coords;
 
         velocidade = null;
 
+        if (
+
+            accuracy > 50 ||
+
+            !Number.isFinite(speed) ||
+
+            speed < 0 ||
+
+            speed > 70 ||
+
+            Date.now() - pos.timestamp > 8000
+
+        ) {
+
+            return;
+
+        }
+
+        velocidade = speed * 3.6;
+
+        validade = pos.timestamp + 8000;
+
+        v.maxima = Math.max(
+
+            v.maxima ?? 0,
+
+            velocidade
+
+        );
+
     }
 
-    const r = v.inicio || ativo()
+    // ATUALIZAR VELOCIDADES
 
-        ? v
+    function atualizarVelocidades() {
 
-        : banco.historico[lista.value];
+        if (!ativo()) {
 
-    const ms = r === v
+            velocidade = null;
 
-        ? duracao()
+        }
 
-        : r?.ms;
+        const r = v.inicio || ativo()
 
-    // FORMATAR NÚMEROS
+            ? v
 
-    const formato = x =>
+            : banco.historico[lista.value];
 
-        Number.isFinite(x)
+        const ms = r === v
 
-        ? x.toFixed(1).replace(".", ",")
+            ? duracao()
 
-        : "—";
+            : r?.ms;
 
-    // VELOCIDADE ATUAL
+        const formato = x =>
 
-    $g("atualGPS").textContent =
+            Number.isFinite(x)
 
-        Date.now() < validade
+            ? x.toFixed(1).replace(".", ",")
 
-        ? formato(velocidade)
+            : "—";
 
-        : "—";
+        $g("atualGPS").textContent =
 
-    // VELOCIDADE MÉDIA
+            Date.now() < validade
 
-    $g("mediaGPS").textContent =
+            ? formato(velocidade)
 
-        ms > 0
+            : "—";
 
-        ? formato(r.m * 3600 / ms)
+        $g("mediaGPS").textContent =
 
-        : "—";
+            ms > 0
 
-    // VELOCIDADE MÁXIMA
+            ? formato(r.m * 3600 / ms)
 
-    $g("maxGPS").textContent =
+            : "—";
 
-        formato(r?.maxima);
+        $g("maxGPS").textContent =
 
-}
+            formato(r?.maxima);
 
-// ATUALIZAR HISTÓRICO
+    }
 
-lista.addEventListener(
+    // CONTROLES DA NUVEM
 
-    "change",
+    function controlesGPS() {
 
-    atualizarVelocidades
+        const gravando = ativo() || !!v.inicio;
 
-);
+        nuvem.hidden = gravando;
 
-// ATUALIZAÇÃO AUTOMÁTICA
+        enviar.hidden = !banco.historico.length;
 
-setInterval(atualizarVelocidades, 1000);
+        enviar.disabled = ocupado;
 
+        recuperar.disabled = ocupado;
+
+        botao.disabled = ocupado;
+
+        lista.disabled = ocupado;
+
+    }
 
     // ATUALIZAR PAINEL
 
@@ -653,8 +724,12 @@ setInterval(atualizarVelocidades, 1000);
 
         atualizarVelocidades();
 
+        controlesGPS();
+
         const s = Math.floor(
+
             duracao() / 1000
+
         );
 
         $g("tempo").textContent = [
@@ -689,13 +764,15 @@ setInterval(atualizarVelocidades, 1000);
 
         $g("hist").hidden =
 
+            ativo() ||
+
             !!v.inicio ||
 
             !banco.historico.length;
 
     }
 
-    // DESENHAR PONTO NO MAPA
+    // DESENHAR PONTO
 
     function ponto(p) {
 
@@ -757,7 +834,7 @@ setInterval(atualizarVelocidades, 1000);
 
     }
 
-    // MOSTRAR PERCURSO SALVO
+    // EXIBIR PERCURSO
 
     function mostrar(r) {
 
@@ -789,7 +866,7 @@ setInterval(atualizarVelocidades, 1000);
 
     }
 
-    // INTERROMPER GPS
+    // PARAR GPS
 
     function parar() {
 
@@ -811,11 +888,13 @@ setInterval(atualizarVelocidades, 1000);
 
         ultimo = null;
 
+        velocidade = null;
+
         painel();
 
     }
 
-    // SALVAR DADOS LOCALMENTE
+    // SALVAR NO CELULAR
 
     function salvar() {
 
@@ -861,105 +940,130 @@ setInterval(atualizarVelocidades, 1000);
 
     }
 
-            // INICIAR GRAVAÇÃO GPS
+    // INICIAR GPS
 
-            function iniciar() {
+    function iniciar() {
 
-                if (
+        if (ocupado || ativo()) return;
 
-                    !window.isSecureContext ||
+        if (
 
-                    !navigator.geolocation
+            !window.isSecureContext ||
 
-                ) {
+            !navigator.geolocation
 
-                    return dizer(
+        ) {
 
-                        "GPS indisponível. Utilize HTTPS ou localhost e permita a localização."
+            return dizer(
 
-                    );
+                "GPS indisponível. Utilize HTTPS ou localhost."
+
+            );
+
+        }
+
+        mostrar(v);
+
+        aviso("");
+
+        dizer("📡 Procurando sinal de GPS...");
+
+        const g = ++geracao;
+
+        vigia = navigator.geolocation.watchPosition(
+
+            pos => {
+
+                if (g !== geracao) return;
+
+                const {
+
+                    latitude: lat,
+
+                    longitude: lng,
+
+                    accuracy: a
+
+                } = pos.coords;
+
+                const t = pos.timestamp;
+
+                if (ultimo && t <= ultimo.t) {
+
+                    return;
 
                 }
 
-                mostrar(v);
+                // IDENTIFICAR DISPOSITIVO
 
-                dizer("📡 Procurando sinal de GPS...");
+                const celular =
 
-                const g = ++geracao;
+                    /Android|iPhone|iPad|iPod/i
+                    .test(navigator.userAgent);
 
-                vigia = navigator.geolocation.watchPosition(
+                // MODO DE TESTE NO COMPUTADOR
 
-                    pos => {
+                if (!celular && a > 50) {
 
-                        if (g !== geracao) return;
+                    dizer(
 
-                        const {
+                        "💻 Modo de teste • Localização aproximada de " +
 
-                            latitude: lat,
+                        Math.round(a) +
 
-                            longitude: lng,
+                        " metros"
 
-                            accuracy: a
+                    );
 
-                        } = pos.coords;
+                    mapa.setView([lat, lng], 12);
 
-                        const t = pos.timestamp;
+                    if (!marcador) {
 
-                        if (ultimo && t <= ultimo.t) return;
+                        marcador = L.circleMarker(
 
-                            medir(pos);
+                            [lat, lng],
 
-                        // IGNORAR SINAL FRACO
+                            {
 
-                        // Identificar dispositivo
+                                radius: 10,
 
-        const celular = /Android|iPhone|iPad|iPod/i
-            .test(navigator.userAgent);
+                                color: "#111",
 
-        // Permitir localização aproximada no computador
+                                fillColor: "#ffb516",
 
-        if (!celular && a > 50) {
+                                fillOpacity: 1
 
-            dizer(
-                "💻 Modo de teste • Localização aproximada de " +
-                Math.round(a) +
-                " metros"
-            );
+                            }
 
-            mapa.setView([lat, lng], 12);
+                        ).addTo(grupo);
 
-            if (!marcador) {
+                    }
 
-                marcador = L.circleMarker([lat, lng], {
+                    marcador.setLatLng([lat, lng]);
 
-                    radius: 10,
-                    color: "#111",
-                    fillColor: "#ffb516",
-                    fillOpacity: 1
+                    return;
 
-                }).addTo(grupo);
+                }
 
-            }
+                // VERIFICAR PRECISÃO
 
-            marcador.setLatLng([lat, lng]);
+                if (a > 50) {
 
-            return;
+                    velocidade = null;
 
-        }
+                    dizer(
 
-        // Manter precisão para gravação real
+                        "📡 Precisão atual de " +
 
-        if (a > 50) {
+                        Math.round(a) +
 
-            dizer(
-                "📡 Precisão atual de " +
-                Math.round(a) +
-                " metros. Aguardando sinal melhor."
-            );
+                        " metros. Aguardando sinal melhor."
 
-            return;
+                    );
 
-        }
+                    return;
+
+                }
 
                 // IDENTIFICAR NOVO TRECHO
 
@@ -983,6 +1087,22 @@ setInterval(atualizarVelocidades, 1000);
 
                     );
 
+                // IGNORAR SALTOS IMPROVÁVEIS
+
+                if (
+
+                    !trecho &&
+
+                    d > 70 * (t - ultimo.t) / 1000
+
+                ) {
+
+                    return;
+
+                }
+
+                medir(pos);
+
                 dizer(
 
                     "🟢 Gravando viagem • Precisão de " +
@@ -993,31 +1113,17 @@ setInterval(atualizarVelocidades, 1000);
 
                 );
 
-                // FILTRAR OSCILAÇÕES DO GPS
+                // FILTRAR OSCILAÇÕES
 
                 if (
 
                     !trecho &&
 
-                    (
-
-                        d < Math.max(
-
-                            5,
-
-                            a,
-
-                            ultimo.a
-
-                        )
-
-                        ||
-
-                        d > 70 * (t - ultimo.t) / 1000
-
-                    )
+                    d < Math.max(5, a, ultimo.a)
 
                 ) {
+
+                    atualizarVelocidades();
 
                     return;
 
@@ -1089,7 +1195,7 @@ setInterval(atualizarVelocidades, 1000);
 
                         erro.code === 1
 
-                        ? "Permita o acesso à localização no navegador."
+                        ? "Permita o acesso à localização."
 
                         : "GPS indisponível. Tente novamente ao ar livre."
 
@@ -1170,12 +1276,21 @@ setInterval(atualizarVelocidades, 1000);
 
     }
 
+    // SELECIONAR PERCURSO
+
     lista.onchange = () => {
 
         const percurso =
+
             banco.historico[lista.value];
 
+        if (!percurso) return;
+
         mostrar(percurso);
+
+        atualizarVelocidades();
+
+        aviso("");
 
         dizer(
 
@@ -1187,6 +1302,355 @@ setInterval(atualizarVelocidades, 1000);
 
     };
 
+    // CONEXÃO COM A NUVEM
+
+    async function executarGPS(tarefa) {
+
+        if (ocupado || ativo() || v.inicio) {
+
+            return;
+
+        }
+
+        ocupado = true;
+
+        controlesGPS();
+
+        aviso("☁️ Conectando ao Supabase...");
+
+        const controle = new AbortController();
+
+        const timer = setTimeout(
+
+            () => controle.abort(),
+
+            30000
+
+        );
+
+        try {
+
+            await tarefa(controle.signal);
+
+        } catch (erro) {
+
+            aviso(
+
+                "⚠️ Operação não confirmada. " +
+
+                (erro.message || "Confira a conexão.") +
+
+                " O histórico local foi mantido."
+
+            );
+
+        } finally {
+
+            clearTimeout(timer);
+
+            ocupado = false;
+
+            controlesGPS();
+
+        }
+
+    }
+
+    // ENVIAR PERCURSO PARA O SUPABASE
+
+    function enviarPercurso(r) {
+
+        if (!r || !r.pontos.length) {
+
+            return;
+
+        }
+
+        const confirmar = confirm(
+
+            "Deseja enviar o percurso de " +
+
+            new Date(r.inicio)
+                .toLocaleString("pt-BR") +
+
+            " com as coordenadas para sua conta no Supabase?"
+
+        );
+
+        if (!confirmar) {
+
+            aviso("Percurso mantido no celular.");
+
+            return;
+
+        }
+
+        return executarGPS(async sinal => {
+
+            const { error } = await tabela()
+
+                .insert({
+
+                    usuario_id: uid,
+
+                    inicio: r.inicio,
+
+                    distancia_metros: r.m,
+
+                    duracao_ms: r.ms,
+
+                    velocidade_maxima:
+
+                        r.maxima ?? null,
+
+                    pontos: r.pontos
+
+                })
+
+                .abortSignal(sinal);
+
+            // EVITAR DUPLICIDADE
+
+            if (error?.code === "23505") {
+
+                aviso(
+
+                    "Já existe um percurso com esse início. " +
+
+                    "Nada foi substituído."
+
+                );
+
+                return;
+
+            }
+
+            if (error) {
+
+                throw error;
+
+            }
+
+            aviso(
+
+                "✅ Percurso salvo na nuvem e no celular! " +
+
+                km(r)
+
+            );
+
+        });
+
+    }
+
+    // ENVIAR PERCURSO DO HISTÓRICO
+
+    enviar.onclick = () => {
+
+        return enviarPercurso(
+
+            banco.historico[lista.value]
+
+        );
+
+    };
+
+    // RECUPERAR PERCURSOS DA NUVEM
+
+    recuperar.onclick = () =>
+
+        executarGPS(async sinal => {
+
+            const inicios = new Set(
+
+                banco.historico.map(
+
+                    r => r.inicio
+
+                )
+
+            );
+
+            const novos = [];
+
+            let antes = null;
+
+            while (true) {
+
+                let consulta = tabela()
+
+                    .select(
+
+                        "inicio,distancia_metros," +
+
+                        "duracao_ms,velocidade_maxima,pontos"
+
+                    )
+
+                    .eq("usuario_id", uid)
+
+                    .order("inicio", {
+
+                        ascending: false
+
+                    })
+
+                    .limit(10);
+
+                if (antes !== null) {
+
+                    consulta = consulta.lt(
+
+                        "inicio",
+
+                        antes
+
+                    );
+
+                }
+
+                const { data, error } =
+
+                    await consulta.abortSignal(sinal);
+
+                if (error) {
+
+                    throw error;
+
+                }
+
+                if (!data.length) {
+
+                    break;
+
+                }
+
+                // VALIDAR PERCURSOS
+
+                for (const r of data) {
+
+                    if (inicios.has(r.inicio)) {
+
+                        continue;
+
+                    }
+
+                    if (
+
+                        !Array.isArray(r.pontos) ||
+
+                        !r.pontos.length ||
+
+                        !r.pontos.every(p =>
+
+                            p &&
+
+                            Number.isFinite(p.lat) &&
+
+                            Number.isFinite(p.lng) &&
+
+                            Math.abs(p.lat) <= 90 &&
+
+                            Math.abs(p.lng) <= 180
+
+                        )
+
+                    ) {
+
+                        throw Error(
+
+                            "Há um percurso com coordenadas inválidas."
+
+                        );
+
+                    }
+
+                    // ADICIONAR AO HISTÓRICO
+
+                    novos.push({
+
+                        inicio: r.inicio,
+
+                        m: r.distancia_metros,
+
+                        ms: r.duracao_ms,
+
+                        maxima: r.velocidade_maxima,
+
+                        pontos: r.pontos
+
+                    });
+
+                    inicios.add(r.inicio);
+
+                }
+
+                antes = data[data.length - 1].inicio;
+
+            }
+
+            // VERIFICAR NOVIDADES
+
+            if (!novos.length) {
+
+                return aviso(
+
+                    "✅ Nenhum percurso novo para recuperar."
+
+                );
+
+            }
+
+            // PRESERVAR HISTÓRICO ANTIGO
+
+            const antigos = banco.historico;
+
+            banco.historico = [
+
+                ...antigos,
+
+                ...novos
+
+            ].sort(
+
+                (a, b) => b.inicio - a.inicio
+
+            );
+
+            if (!salvar()) {
+
+                banco.historico = antigos;
+
+                return aviso(
+
+                    "Sem espaço para recuperar os percursos. " +
+
+                    "Histórico anterior preservado."
+
+                );
+
+            }
+
+            historico();
+
+            mostrar(banco.historico[0]);
+
+            dizer(
+
+                "Percurso mais recente no mapa."
+
+            );
+
+            aviso(
+
+                "✅ Percursos recuperados: " +
+
+                novos.length
+
+            );
+
+        });
+
     // FINALIZAR VIAGEM
 
     $g("fim").onclick = () => {
@@ -1195,7 +1659,7 @@ setInterval(atualizarVelocidades, 1000);
 
             !confirm(
 
-                "Deseja finalizar e salvar este percurso?"
+                "Deseja finalizar e salvar esta viagem?"
 
             )
 
@@ -1209,13 +1673,16 @@ setInterval(atualizarVelocidades, 1000);
 
         const anterior = v;
 
-        banco.historico.unshift(v);
+        banco.historico.unshift(anterior);
 
         banco.ativo = v = novo();
+
+        // SALVAR PRIMEIRO NO CELULAR
 
         if (!salvar()) {
 
             banco.ativo = v =
+
                 banco.historico.shift();
 
             painel();
@@ -1230,26 +1697,35 @@ setInterval(atualizarVelocidades, 1000);
 
         dizer(
 
-            "✅ Viagem finalizada e salva! Distância: " +
+            "✅ Viagem salva neste navegador! " +
 
             km(anterior)
 
         );
 
+        controlesGPS();
+
+        // OFERECER ENVIO PARA NUVEM
+
+        return enviarPercurso(anterior);
+
     };
 
-    // EXPORTAR PERCURSO
+    // EXPORTAR PERCURSO GEOJSON
 
     $g("baixar").onclick = () => {
 
         const r =
+
             banco.historico[lista.value];
+
+        if (!r) return;
 
         const partes = [];
 
         for (const p of r.pontos) {
 
-            if (p.novo) {
+            if (p.novo || !partes.length) {
 
                 partes.push([]);
 
@@ -1299,6 +1775,8 @@ setInterval(atualizarVelocidades, 1000);
 
             tempoMs: r.ms,
 
+            velocidadeMaxima: r.maxima ?? null,
+
             features
 
         };
@@ -1337,7 +1815,7 @@ setInterval(atualizarVelocidades, 1000);
 
     };
 
-    // PAUSAR AO SAIR DA PÁGINA
+    // PAUSAR QUANDO SAIR DA PÁGINA
 
     document.addEventListener(
 
@@ -1349,7 +1827,9 @@ setInterval(atualizarVelocidades, 1000);
 
                 pausa(
 
-                    "Gravação interrompida. Toque em Retomar para continuar."
+                    "Gravação interrompida. " +
+
+                    "Toque em Retomar para continuar."
 
                 );
 
@@ -1419,7 +1899,7 @@ setInterval(atualizarVelocidades, 1000);
 
     }, 1000);
 
-    // SALVAMENTO AUTOMÁTICO
+    // SALVAMENTO AUTOMÁTICO LOCAL
 
     setInterval(() => {
 
@@ -1435,7 +1915,7 @@ setInterval(atualizarVelocidades, 1000);
 
     }, 10000);
 
-    // RECUPERAR VIAGENS
+    // RECUPERAR HISTÓRICO LOCAL
 
     historico();
 
