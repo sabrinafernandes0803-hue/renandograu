@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+
+<title>Renan do Grau | Mapa</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+@font-face {
+  font-family: Barlow;
+  src: url(Barlow.ttf);
+}
+
+body {
+  max-width: 1080px;
+  margin: auto;
+  padding: 18px;
+  background: #0e0f11;
+  color: #f4f1e7;
+  font: 16px/1.5 Arial;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #444;
+  padding: 12px 0;
+}
+
+b, h2 {
+  font: 26px Barlow, Arial;
+}
+
+h1 {
+  font: 44px Barlow, Arial;
+  margin: 22px 0 8px;
+}
+
+a, em, #msg, #resumo {
+  color: #ffb516;
+  text-decoration: none;
+}
+
+button, input, select {
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #191b20;
+  color: white;
+  padding: 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  font: inherit;
+  margin: 5px 0;
+}
+
+button {
+  cursor: pointer;
+  color: #ffb516;
+  border-color: #ffb516;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#tracar, #salvar {
+  background: #ffb516;
+  color: #111;
+}
+
+select {
+  width: 100%;
+}
+
+#total {
+  background: #1b1c20;
+  border-left: 4px solid #ffb516;
+  padding: 14px;
+}
+
+#mapa {
+  height: 55vh;
+  min-height: 320px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+
+#mapa.grande {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  z-index: 9999;
+}
+
+#etapas button {
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+#mapa .pin {
+  color: white;
+  text-align: center;
+  font: bold 15px/30px Arial;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+}
+
+#mapa .foto {
+  display: block;
+  width: 190px;
+  max-height: 145px;
+  object-fit: contain;
+  margin-top: 8px;
+}
+
+small {
+  color: #bbb;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <b><em>RDG</em> Renan do Grau</b>
+  <a href="index.html">Voltar ao diário</a>
+</header>
+
+<h1>Mapa das aventuras</h1>
+
+<p id="msg" role="status">
+  Verificando sua conta…
+</p>
+
+<main hidden>
+
+  <p id="total"></p>
+
+  <label for="viagem">
+    Selecione uma viagem
+  </label>
+
+  <select id="viagem"></select>
+
+  <button id="tracar">
+    🏍️ Traçar rota
+  </button>
+
+  <button id="ocultar">
+    Ocultar rota
+  </button>
+
+  <p id="resumo" role="status"></p>
+
+  <small>
+    Estimativa de carro, sem trânsito ao vivo.
+    Ao calcular, as coordenadas são enviadas ao
+    <a href="https://routing.openstreetmap.de/about.html">
+      OSRM / FOSSGIS
+    </a>
+    e registradas pelo serviço.
+    <a href="https://www.openstreetmap.org/fixthemap">
+      Corrigir o mapa
+    </a>
+  </small>
+
+  <div id="mapa"></div>
+
+  <button id="todos">
+    Ver todas as viagens
+  </button>
+
+  <button id="uma">
+    Somente esta viagem
+  </button>
+
+  <h2>Paradas da viagem</h2>
+
+  <div id="etapas"></div>
+
+  <small>
+    Verde indica saída, amarelo indica parada
+    e vermelho indica chegada.
+    A foto pertence à viagem.
+  </small>
+
+  <h2>Destino principal</h2>
+
+  <form>
+    <input
+      id="cidade"
+      placeholder="Pesquisar cidade"
+      required
+      minlength="2"
+    >
+
+    <button>Buscar cidade</button>
+  </form>
+
+  <select id="lugares" hidden></select>
+
+  <button id="gps">
+    Usar meu GPS
+  </button>
+
+  <button id="salvar" disabled>
+    Salvar ponto
+  </button>
+
+  <p>
+    Toque no mapa para ajustar o destino.
+    Busca por
+    <a href="https://open-meteo.com/">Open-Meteo</a>
+    e
+    <a href="https://www.geonames.org/">GeoNames</a>.
+  </p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabase.js"></script>
+
+<script>
+
+"use strict";
+
+const el = id => document.getElementById(id);
+
+const avisar = texto => {
+  el("msg").textContent = texto;
+};
+
+async function iniciarMapa() {
+
+  // VERIFICAR BIBLIOTECAS
+
+  if (!window.L) {
+    throw Error("Leaflet não carregou. Confira a internet.");
+  }
+
+  if (typeof clienteSupabase === "undefined") {
+    throw Error("Confira supabase.js.");
+  }
+
+  const db = clienteSupabase;
+
+  const painel = document.querySelector("main");
+
+  const login = () => {
+    painel.hidden = true;
+    location.replace("login.html");
+  };
+
+  // VERIFICAR USUÁRIO
+
+  const auth = await db.auth.getUser();
+
+  if (
+    auth.error &&
+    auth.error.name !== "AuthSessionMissingError"
+  ) {
+    throw auth.error;
+  }
+
+  if (!auth.data?.user) {
+    return login();
+  }
+
+  const uid = auth.data.user.id;
+
+  db.auth.onAuthStateChange((ev, s) => {
+
+    if (
+      ev === "SIGNED_OUT" ||
+      (s && s.user.id !== uid)
+    ) {
+      login();
+    }
+
+  });
+
+  window.onpagehide = () => {
+    painel.hidden = true;
+  };
+
+  window.onpageshow = e => {
+    if (e.persisted) location.reload();
+  };
+
+  // CARREGAR VIAGENS
+
+  avisar("Carregando viagens…");
+
+  const viagens = [];
+
+  for (let i = 0; ; i += 100) {
+
+    const r = await db
+      .from("viagens")
+      .select("*")
+      .eq("usuario_id", uid)
+      .order("id")
+      .range(i, i + 99);
+
+    if (r.error) throw r.error;
+
+    viagens.push(...r.data);
+
+    if (r.data.length < 100) break;
+
+  }
+
+  if (!viagens.length) {
+    return avisar(
+      "Cadastre uma viagem no diário primeiro."
+    );
+  }
+
+  const seletor = el("viagem");
+
+  for (const v of viagens) {
+
+    seletor.add(
+      new Option(
+        [v.titulo, v.data_viagem]
+          .filter(Boolean)
+          .join(" • "),
+        v.id
+      )
+    );
+
+  }
+
+  const id = new URLSearchParams(
+    location.search
+  ).get("viagem");
+
+  if (viagens.some(v => v.id === id)) {
+    seletor.value = id;
+  }
+
+  const atual = () => viagens[seletor.selectedIndex];
+
+  painel.hidden = false;
+
+  // INICIALIZAÇÃO DO MAPA
+
+  const mapaLeaflet = L.map(
+    el("mapa")
+  ).setView([-14, -52], 4);
+
+  L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }
+  ).addTo(mapaLeaflet);
+
+  const pontos = L.featureGroup()
+    .addTo(mapaLeaflet);
+
+  const linhas = L.featureGroup()
+    .addTo(mapaLeaflet);
+
+  // AMPLIAR MAPA
+
+  const tela = L.control({
+    position: "topright"
+  });
+
+  tela.onAdd = () => {
+
+    const b = document.createElement("button");
+
+    b.textContent = "Ampliar";
+
+    L.DomEvent.disableClickPropagation(b);
+
+    b.onclick = () => {
+
+      b.textContent = el("mapa")
+        .classList.toggle("grande")
+        ? "Voltar"
+        : "Ampliar";
+
+      mapaLeaflet.invalidateSize();
+
+    };
+
+    return b;
+
+  };
+
+  tela.addTo(mapaLeaflet);
+
+  // VALIDAR COORDENADAS
+
+  const valido = p =>
+    p &&
+    Number.isFinite(p.latitude) &&
+    Number.isFinite(p.longitude) &&
+    Math.abs(p.latitude) <= 90 &&
+    Math.abs(p.longitude) <= 180;
+
+  const xy = p => [
+    p.latitude,
+    p.longitude
+  ];
+
+  // IDENTIFICAR PARADAS
+
+  function paradas(v) {
+
+    const nomes = (v.paradas || "")
+      .split(";")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const lista = nomes.map((rotulo, i) => {
+
+      const p = v.paradas_mapa?.[i];
+
+      return p?.rotulo === rotulo
+        ? p
+        : { rotulo };
+
+    });
+
+    if (valido(v) && lista.length < 2) {
+
+      lista.push({
+        ...v,
+        rotulo: v.cidade || "Destino principal"
+      });
+
+    }
+
+    return lista;
+
+  }
+
+  // MOSTRAR FOTO DA VIAGEM
+
+  async function detalhes(v, m, nome) {
+
+    const caixa = document.createElement("div");
+
+    caixa.textContent = v.titulo + " • " + nome;
+
+    const pop = L.popup()
+      .setLatLng(m.getLatLng())
+      .setContent(caixa)
+      .openOn(mapaLeaflet);
+
+    const pasta = uid + "/" + v.id;
+
+    const bucket = db.storage.from(
+      "fotos-viagens"
+    );
+
+    const fotos = await bucket.list(
+      pasta,
+      { limit: 1 }
+    );
+
+    if (!fotos.data?.length) return;
+
+    const foto = await bucket.createSignedUrl(
+      pasta + "/" + fotos.data[0].name,
+      300
+    );
+
+    if (!foto.data) return;
+
+    const img = new Image();
+
+    img.alt = v.titulo;
+    img.className = "foto";
+
+    img.onload = () => {
+      if (pop.isOpen()) pop.update();
+    };
+
+    img.src = foto.data.signedUrl;
+
+    caixa.append(img);
+
+  }
+
+  let previa;
+  let destino;
+  let resultados = [];
+  let versao = 0;
+  let pedido = 0;
+  let ultima = 0;
+
+  // OCULTAR ROTA
+
+  function ocultar() {
+
+    pedido++;
+
+    linhas.clearLayers();
+
+    el("resumo").textContent = "";
+
+    el("tracar").disabled = false;
+
+  }
+
+  function limpar() {
+
+    versao++;
+
+    previa?.remove();
+
+    destino = null;
+
+    el("salvar").disabled = true;
+
+    el("lugares").hidden = true;
+
+  }
+
+  // DESENHAR MARCADORES
+
+  function desenhar(todas = false) {
+
+    limpar();
+    ocultar();
+
+    mapaLeaflet.closePopup();
+
+    pontos.clearLayers();
+
+    const area = el("etapas");
+
+    area.replaceChildren();
+
+    const cidades = new Set();
+    const estados = new Set();
+
+    let total = 0;
+
+    for (const v of viagens) {
+
+      const ps = paradas(v);
+
+      if (ps.some(valido) || valido(v)) {
+        total++;
+      }
+
+      for (const p of [...ps, v].filter(valido)) {
+
+        if (p.cidade) {
+          cidades.add(
+            [p.cidade, p.estado, p.pais].join("|")
+          );
+        }
+
+        if (p.estado) {
+          estados.add(
+            [p.estado, p.pais].join("|")
+          );
+        }
+
+      }
+
+      if (!todas && v !== atual()) continue;
+
+      if (todas) {
+
+        const h = document.createElement("p");
+
+        h.textContent = v.titulo;
+
+        area.append(h);
+
+      }
+
+      function exibir(p, i) {
+
+        const b = document.createElement("button");
+
+        const nome = i < 0
+          ? "Destino principal"
+          : (i + 1) + " • " + p.rotulo;
+
+        b.textContent = nome;
+
+        area.append(b);
+
+        if (!valido(p)) {
+
+          b.textContent += " — sem ponto";
+
+          b.disabled = true;
+
+          return;
+
+        }
+
+        const cor = i < 0
+          ? "#343434"
+          : i === ps.length - 1
+          ? "#bd3039"
+          : i === 0
+          ? "#128049"
+          : "#a46500";
+
+        const simbolo = i < 0
+          ? "★"
+          : String(i + 1);
+
+        const icon = L.divIcon({
+          className: "",
+          iconSize: [30, 30],
+          html:
+            '<div class="pin" style="background:' +
+            cor + '">' + simbolo + '</div>'
+        });
+
+        const m = L.marker(
+          xy(p),
+          {
+            icon,
+            title: nome
+          }
+        ).addTo(pontos);
+
+        const abrir = () => {
+          detalhes(v, m, nome).catch(console.error);
+        };
+
+        m.on("click", abrir);
+
+        b.onclick = () => {
+
+          mapaLeaflet.setView(xy(p), 13);
+
+          abrir();
+
+        };
+
+      }
+
+      ps.forEach(exibir);
+
+      if (
+        valido(v) &&
+        !ps.some(p =>
+          valido(p) &&
+          p.latitude === v.latitude &&
+          p.longitude === v.longitude
+        )
+      ) {
+        exibir(v, -1);
+      }
+
+    }
+
+    el("total").textContent =
+      "Viagens marcadas: " + total +
+      " • Cidades: " + cidades.size +
+      " • Estados/regiões: " + estados.size;
+
+    const limites = pontos.getBounds();
+
+    if (limites.isValid()) {
+
+      mapaLeaflet.fitBounds(limites, {
+        padding: [32, 32],
+        maxZoom: 13
+      });
+
+    } else {
+
+      mapaLeaflet.setView([-14, -52], 4);
+
+    }
+
+    el("cidade").value = atual().cidade || "";
+
+    avisar(
+      todas
+        ? "Todas as viagens"
+        : "Toque em um marcador para abrir a viagem."
+    );
+
+  }
+
+  // BOTÕES DO MAPA
+
+  seletor.onchange = () => desenhar();
+
+  el("todos").onclick = () => desenhar(true);
+
+  el("uma").onclick = () => desenhar();
+
+  el("ocultar").onclick = ocultar;
+
+  // CALCULAR ROTA PELAS ESTRADAS
+
+  el("tracar").onclick = async () => {
+
+    const ps = paradas(atual());
+
+    const info = el("resumo");
+
+    if (destino) {
+
+      info.textContent =
+        "Salve o ponto ou clique em Somente esta viagem.";
+
+      return;
+
+    }
+
+    if (ps.length < 2 || !ps.every(valido)) {
+
+      info.textContent =
+        "Abra Editar no diário e localize a saída e a chegada.";
+
+      return;
+
+    }
+
+    if (Date.now() - ultima < 1100) return;
+
+    desenhar();
+
+    const token = ++pedido;
+
+    const coords = ps.map(
+      p => p.longitude + "," + p.latitude
+    ).join(";");
+
+    const url =
+      "https://routing.openstreetmap.de/routed-car/route/v1/driving/" +
+      coords +
+      "?overview=full&geometries=geojson";
+
+    ultima = Date.now();
+
+    el("tracar").disabled = true;
+
+    info.textContent = "Calculando pelas estradas…";
+
+    const controle = new AbortController();
+
+    const timer = setTimeout(
+      () => controle.abort(),
+      20000
+    );
+
+    try {
+
+      const res = await fetch(url, {
+        signal: controle.signal
+      });
+
+      if (!res.ok) {
+        throw Error("Serviço de rotas indisponível.");
+      }
+
+      const dados = await res.json();
+
+      if (token !== pedido) return;
+
+      const r = dados.routes?.[0];
+
+      if (!r?.geometry || r.distance < 1) {
+        throw Error("Confira os pontos da viagem.");
+      }
+
+      L.geoJSON(r.geometry, {
+        style: {
+          color: "#ff6200",
+          weight: 6
+        },
+        interactive: false
+      }).addTo(linhas);
+
+      mapaLeaflet.fitBounds(
+        linhas.getBounds().extend(pontos.getBounds()),
+        {
+          padding: [32, 32]
+        }
+      );
+
+      const km = (r.distance / 1000)
+        .toLocaleString("pt-BR", {
+          maximumFractionDigits: 1
+        });
+
+      const min = Math.round(r.duration / 60);
+
+      info.textContent =
+        "Estimativa • " +
+        km + " km • " +
+        Math.floor(min / 60) +
+        " h " +
+        min % 60 +
+        " min";
+
+    } catch (e) {
+
+      if (token === pedido) {
+        info.textContent =
+          "Rota indisponível. " + e.message;
+      }
+
+    } finally {
+
+      clearTimeout(timer);
+
+      if (token === pedido) {
+        el("tracar").disabled = false;
+      }
+
+    }
+
+  };
+
+  // MARCAR DESTINO
+
+  function marcar(lat, lng, c = null) {
+
+    limpar();
+
+    ocultar();
+
+    const p = L.latLng(lat, lng).wrap();
+
+    destino = {
+      latitude: p.lat,
+      longitude: p.lng,
+      cidade: c?.name || null,
+      estado: c?.admin1 || null,
+      pais: c?.country || null
+    };
+
+    previa = L.marker(p).addTo(mapaLeaflet);
+
+    el("salvar").disabled = false;
+
+    avisar("Confira o ponto antes de salvar.");
+
+  }
+
+  mapaLeaflet.on("click", e => {
+
+    marcar(
+      e.latlng.lat,
+      e.latlng.lng
+    );
+
+  });
+
+  // PESQUISAR CIDADE
+
+  document.querySelector("form").onsubmit =
+  async e => {
+
+    e.preventDefault();
+
+    limpar();
+
+    const token = versao;
+
+    avisar("Buscando cidades…");
+
+    try {
+
+      const nome = encodeURIComponent(
+        el("cidade").value.trim()
+      );
+
+      const res = await fetch(
+        "https://geocoding-api.open-meteo.com/v1/search?count=30&language=pt&name=" +
+        nome
+      );
+
+      if (!res.ok) throw Error();
+
+      const dados = await res.json();
+
+      if (token !== versao) return;
+
+      resultados = dados.results || [];
+
+      const lista = el("lugares");
+
+      lista.replaceChildren(
+        new Option("Escolha a cidade e o estado", "")
+      );
+
+      resultados.forEach(c => {
+
+        lista.add(
+          new Option(
+            [c.name, c.admin1, c.country]
+              .filter(Boolean)
+              .join(" • ")
+          )
+        );
+
+      });
+
+      lista.hidden = !resultados.length;
+
+      avisar(
+        resultados.length
+          ? "Escolha a cidade correta."
+          : "Cidade não encontrada."
+      );
+
+    } catch {
+
+      if (token === versao) {
+        avisar("Busca indisponível. Tente novamente.");
+      }
+
+    }
+
+  };
+
+  el("lugares").onchange = () => {
+
+    const c = resultados[
+      el("lugares").selectedIndex - 1
+    ];
+
+    if (!c) return;
+
+    marcar(c.latitude, c.longitude, c);
+
+    mapaLeaflet.setView(xy(c), 13);
+
+  };
+
+  // GPS ATUAL
+
+  el("gps").onclick = () => {
+
+    if (!navigator.geolocation) {
+      return avisar("GPS indisponível.");
+    }
+
+    limpar();
+
+    const token = versao;
+
+    avisar("Obtendo localização…");
+
+    navigator.geolocation.getCurrentPosition(
+
+      pos => {
+
+        if (token !== versao) return;
+
+        const {
+          latitude,
+          longitude
+        } = pos.coords;
+
+        marcar(latitude, longitude);
+
+        mapaLeaflet.setView(
+          [latitude, longitude],
+          16
+        );
+
+      },
+
+      () => {
+
+        if (token === versao) {
+          avisar("Confira a permissão do GPS.");
+        }
+
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000
+      }
+
+    );
+
+  };
+
+  // SALVAR DESTINO NO SUPABASE
+
+  el("salvar").onclick = async () => {
+
+    const v = atual();
+
+    const p = destino;
+
+    if (
+      !p ||
+      !confirm(
+        "Substituir o destino principal de " +
+        v.titulo +
+        "? Um ponto manual ou GPS limpa cidade, estado e país do destino."
+      )
+    ) return;
+
+    const token = ++versao;
+
+    el("salvar").disabled = true;
+
+    try {
+
+      const r = await db
+        .from("viagens")
+        .update(p)
+        .eq("id", v.id)
+        .eq("usuario_id", uid)
+        .select("id")
+        .single();
+
+      if (r.error) throw r.error;
+
+      Object.assign(v, p);
+
+      if (token === versao) {
+
+        desenhar();
+
+        avisar("Destino salvo.");
+
+      }
+
+    } catch (e) {
+
+      if (token === versao) {
+
+        avisar(e.message);
+
+        el("salvar").disabled = false;
+
+      }
+
+    }
+
+  };
+
+  // EXIBIR MAPA
+
+  desenhar();
+
+}
+
+// INICIAR APLICAÇÃO
+
+iniciarMapa().catch(erro => {
+
+  console.error(erro);
+
+  avisar(
+    "Erro ao abrir o mapa: " + erro.message
+  );
+
+});
+
+</script>
+
+</body>
+</html>

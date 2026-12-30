@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Renan do Grau | GPS</title>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+
+@font-face {
+    font-family: Barlow;
+    src: url(Barlow.ttf);
+}
+
+body {
+    max-width: 1000px;
+    margin: auto;
+    padding: 18px;
+    background: #0e0f11;
+    color: #fffaf0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #333;
+}
+
+.logo {
+    font-family: Barlow, Arial;
+    font-size: 27px;
+}
+
+.logo span {
+    color: #ffb516;
+}
+
+a {
+    color: #ffb516;
+    text-decoration: none;
+}
+
+h1 {
+    font-family: Barlow, Arial;
+    font-size: 45px;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-family: Barlow, Arial;
+    font-size: 28px;
+}
+
+#msg {
+    color: #ffb516;
+    line-height: 1.5;
+}
+
+.estatisticas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.card {
+    background: #1c1d21;
+    border-radius: 12px;
+    padding: 20px 10px;
+    text-align: center;
+    border-bottom: 3px solid #ffb516;
+}
+
+.card strong {
+    display: block;
+    font-family: Barlow, Arial;
+    font-size: 32px;
+    color: #ffb516;
+    margin-bottom: 8px;
+}
+
+.card small {
+    color: #ccc;
+    font-size: 13px;
+}
+
+#mapa {
+    height: 450px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.botoes {
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+#acao {
+    background: #ffb516;
+    color: #111;
+}
+
+#fim {
+    background: #c62828;
+    color: white;
+}
+
+#baixar {
+    background: transparent;
+    border: 1px solid #ffb516;
+    color: #ffb516;
+}
+
+.informacao {
+    background: #1c1d21;
+    border-left: 4px solid #ffb516;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    color: #ccc;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+select {
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    background: #1c1d21;
+    color: white;
+    border: 1px solid #444;
+    margin: 12px 0;
+    font-size: 16px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    padding: 20px;
+    color: #888;
+    font-size: 13px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 36px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .card {
+        padding: 15px 4px;
+    }
+
+    .card strong {
+        font-size: 23px;
+    }
+
+    .card small {
+        font-size: 11px;
+    }
+
+    .estatisticas {
+        gap: 7px;
+    }
+
+    #mapa {
+        height: 380px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <span>RDG</span> Renan do Grau
+    </div>
+
+    <a href="index.html">
+        Voltar ao diário
+    </a>
+
+</header>
+
+<h1>Minha viagem</h1>
+
+<p id="msg" role="status">
+    Verificando sua conta...
+</p>
+
+<main hidden>
+
+    <!-- ESTATÍSTICAS -->
+
+    <div class="estatisticas">
+
+        <div class="card">
+
+            <strong id="km">
+                0,00 km
+            </strong>
+
+            <small>DISTÂNCIA</small>
+
+        </div>
+
+        <div class="card">
+
+            <strong id="tempo">
+                00:00:00
+            </strong>
+
+            <small>TEMPO ATIVO</small>
+
+        </div>
+
+        <div class="card">
+
+            <strong id="n">
+                0
+            </strong>
+
+            <small>PONTOS GPS</small>
+
+        </div>
+
+    </div>
+
+    <!-- MAPA -->
+
+    <div id="mapa"></div>
+
+    <!-- CONTROLES -->
+
+    <div class="botoes">
+
+        <button id="acao">
+            🏍️ Iniciar viagem
+        </button>
+
+        <button id="fim" hidden>
+            Finalizar viagem
+        </button>
+
+    </div>
+
+    <div class="informacao">
+
+        📍 Mantenha a localização ativada e
+        esta página visível durante a viagem.
+
+        <br><br>
+
+        Utilize os controles somente com a moto
+        parada.
+
+        <br><br>
+
+        Nesta versão, os percursos ficam salvos
+        neste navegador. O OpenStreetMap recebe
+        solicitações das imagens da área exibida.
+
+    </div>
+
+    <!-- HISTÓRICO -->
+
+    <div id="hist" hidden>
+
+        <h2>Histórico de percursos</h2>
+
+        <label for="lista">
+            Selecione um percurso
+        </label>
+
+        <select id="lista"></select>
+
+        <button id="baixar">
+            📥 Baixar percurso em GeoJSON
+        </button>
+
+    </div>
+
+</main>
+
+<footer>
+
+    RDG • Renan do Grau
+
+    <br><br>
+
+    Cada estrada, uma história.
+    Cada destino, uma lembrança.
+
+</footer>
+
+<!-- BIBLIOTECAS -->
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabase.js"></script>
+
+<script>
+
+"use strict";
+
+const $g = id => document.getElementById(id);
+
+const dizer = texto => {
+
+    $g("msg").textContent = texto;
+
+};
+
+// INICIAR GPS
+
+async function abrirGPS() {
+
+    // VERIFICAR LOGIN
+
+    const { data, error } =
+        await clienteSupabase.auth.getUser();
+
+    if (
+        !data?.user &&
+        (!error ||
+        error.name === "AuthSessionMissingError")
+    ) {
+
+        return location.replace("login.html");
+
+    }
+
+    if (error) throw error;
+
+    const uid = data.user.id;
+
+    // ARMAZENAMENTO LOCAL
+
+    const chave = "rdg-gps-v1-" + uid;
+
+    const novo = () => ({
+
+        inicio: null,
+        ms: 0,
+        m: 0,
+        pontos: []
+
+    });
+
+    const banco =
+        JSON.parse(localStorage.getItem(chave))
+        || {
+
+            ativo: novo(),
+            historico: []
+
+        };
+
+    let v = banco.ativo;
+
+    let vigia = null;
+
+    let inicio = 0;
+
+    let ultimo = null;
+
+    let geracao = 0;
+
+    const botao = $g("acao");
+
+    const lista = $g("lista");
+
+    document.querySelector("main").hidden = false;
+
+    // CRIAR MAPA
+
+    const mapa = L.map("mapa").setView(
+        [-14, -52],
+        4
+    );
+
+    L.tileLayer(
+
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+        {
+
+            maxZoom: 19,
+
+            attribution:
+            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+
+        }
+
+    ).addTo(mapa);
+
+    const grupo = L.featureGroup().addTo(mapa);
+
+    let linha;
+
+    let marcador;
+
+    // VERIFICAR GRAVAÇÃO
+
+    const ativo = () => vigia !== null;
+
+    // CALCULAR TEMPO
+
+    const duracao = () =>
+
+        v.ms + (
+
+            inicio
+            ? Math.max(0, Date.now() - inicio)
+            : 0
+
+        );
+
+    // FORMATAR QUILOMETRAGEM
+
+    const km = r =>
+
+        (r.m / 1000).toLocaleString(
+
+            "pt-BR",
+
+            {
+
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+
+            }
+
+        ) + " km";
+
+    // ATUALIZAR PAINEL
+
+    function painel() {
+
+        const s = Math.floor(
+            duracao() / 1000
+        );
+
+        $g("tempo").textContent = [
+
+            Math.floor(s / 3600),
+
+            Math.floor(s / 60) % 60,
+
+            s % 60
+
+        ].map(
+
+            x => String(x).padStart(2, "0")
+
+        ).join(":");
+
+        $g("km").textContent = km(v);
+
+        $g("n").textContent = v.pontos.length;
+
+        botao.textContent = ativo()
+
+            ? "⏸ Pausar viagem"
+
+            : v.inicio
+
+            ? "▶ Retomar viagem"
+
+            : "🏍️ Iniciar viagem";
+
+        $g("fim").hidden = !v.inicio;
+
+        $g("hist").hidden =
+
+            !!v.inicio ||
+
+            !banco.historico.length;
+
+    }
+
+    // DESENHAR PONTO NO MAPA
+
+    function ponto(p) {
+
+        const xy = [
+
+            p.lat,
+
+            p.lng
+
+        ];
+
+        if (p.novo || !linha) {
+
+            linha = L.polyline(
+
+                [],
+
+                {
+
+                    color: "#ff6200",
+
+                    weight: 6,
+
+                    opacity: 0.9
+
+                }
+
+            ).addTo(grupo);
+
+        }
+
+        linha.addLatLng(xy);
+
+        if (!marcador) {
+
+            marcador = L.circleMarker(
+
+                xy,
+
+                {
+
+                    color: "#111",
+
+                    fillColor: "#ffb516",
+
+                    fillOpacity: 1,
+
+                    radius: 9,
+
+                    weight: 3
+
+                }
+
+            ).addTo(grupo);
+
+        }
+
+        marcador.setLatLng(xy);
+
+    }
+
+    // MOSTRAR PERCURSO SALVO
+
+    function mostrar(r) {
+
+        grupo.clearLayers();
+
+        linha = null;
+
+        marcador = null;
+
+        r.pontos.forEach(ponto);
+
+        if (r.pontos.length) {
+
+            mapa.fitBounds(
+
+                grupo.getBounds(),
+
+                {
+
+                    padding: [25, 25],
+
+                    maxZoom: 16
+
+                }
+
+            );
+
+        }
+
+    }
+
+    // INTERROMPER GPS
+
+    function parar() {
+
+        geracao++;
+
+        if (ativo()) {
+
+            navigator.geolocation.clearWatch(
+                vigia
+            );
+
+        }
+
+        v.ms = duracao();
+
+        vigia = null;
+
+        inicio = 0;
+
+        ultimo = null;
+
+        painel();
+
+    }
+
+    // SALVAR DADOS LOCALMENTE
+
+    function salvar() {
+
+        try {
+
+            localStorage.setItem(
+
+                chave,
+
+                JSON.stringify(banco)
+
+            );
+
+            return true;
+
+        } catch {
+
+            parar();
+
+            dizer(
+
+                "Falha ao salvar. Verifique o espaço disponível antes de fechar a página."
+
+            );
+
+            return false;
+
+        }
+
+    }
+
+    // PAUSAR VIAGEM
+
+    function pausa(texto) {
+
+        parar();
+
+        if (salvar()) {
+
+            dizer(texto);
+
+        }
+
+    }
+
+            // INICIAR GRAVAÇÃO GPS
+
+            function iniciar() {
+
+                if (
+
+                    !window.isSecureContext ||
+
+                    !navigator.geolocation
+
+                ) {
+
+                    return dizer(
+
+                        "GPS indisponível. Utilize HTTPS ou localhost e permita a localização."
+
+                    );
+
+                }
+
+                mostrar(v);
+
+                dizer("📡 Procurando sinal de GPS...");
+
+                const g = ++geracao;
+
+                vigia = navigator.geolocation.watchPosition(
+
+                    pos => {
+
+                        if (g !== geracao) return;
+
+                        const {
+
+                            latitude: lat,
+
+                            longitude: lng,
+
+                            accuracy: a
+
+                        } = pos.coords;
+
+                        const t = pos.timestamp;
+
+                        // IGNORAR SINAL FRACO
+
+                        // Identificar dispositivo
+
+        const celular = /Android|iPhone|iPad|iPod/i
+            .test(navigator.userAgent);
+
+        // Permitir localização aproximada no computador
+
+        if (!celular && a > 50) {
+
+            dizer(
+                "💻 Modo de teste • Localização aproximada de " +
+                Math.round(a) +
+                " metros"
+            );
+
+            mapa.setView([lat, lng], 12);
+
+            if (!marcador) {
+
+                marcador = L.circleMarker([lat, lng], {
+
+                    radius: 10,
+                    color: "#111",
+                    fillColor: "#ffb516",
+                    fillOpacity: 1
+
+                }).addTo(grupo);
+
+            }
+
+            marcador.setLatLng([lat, lng]);
+
+            return;
+
+        }
+
+        // Manter precisão para gravação real
+
+        if (a > 50) {
+
+            dizer(
+                "📡 Precisão atual de " +
+                Math.round(a) +
+                " metros. Aguardando sinal melhor."
+            );
+
+            return;
+
+        }
+
+                // IDENTIFICAR NOVO TRECHO
+
+                const trecho =
+
+                    !ultimo ||
+
+                    t - ultimo.t > 60000;
+
+                // CALCULAR DISTÂNCIA
+
+                const d = trecho
+
+                    ? 0
+
+                    : mapa.distance(
+
+                        [ultimo.lat, ultimo.lng],
+
+                        [lat, lng]
+
+                    );
+
+                dizer(
+
+                    "🟢 Gravando viagem • Precisão de " +
+
+                    Math.round(a) +
+
+                    " metros"
+
+                );
+
+                // FILTRAR OSCILAÇÕES DO GPS
+
+                if (
+
+                    !trecho &&
+
+                    (
+
+                        d < Math.max(
+
+                            5,
+
+                            a,
+
+                            ultimo.a
+
+                        )
+
+                        ||
+
+                        d > 70 * (t - ultimo.t) / 1000
+
+                    )
+
+                ) {
+
+                    return;
+
+                }
+
+                // INICIAR CRONÔMETRO
+
+                if (!inicio) {
+
+                    inicio = Date.now();
+
+                }
+
+                if (!v.inicio) {
+
+                    v.inicio = inicio;
+
+                }
+
+                // REGISTRAR COORDENADAS
+
+                ultimo = {
+
+                    lat,
+
+                    lng,
+
+                    a,
+
+                    t,
+
+                    novo: trecho
+
+                };
+
+                v.pontos.push(ultimo);
+
+                v.m += d;
+
+                ponto(ultimo);
+
+                // CENTRALIZAR MAPA
+
+                mapa.setView(
+
+                    [lat, lng],
+
+                    16,
+
+                    {
+
+                        animate: false
+
+                    }
+
+                );
+
+                painel();
+
+                salvar();
+
+            },
+
+            erro => {
+
+                if (g === geracao) {
+
+                    pausa(
+
+                        erro.code === 1
+
+                        ? "Permita o acesso à localização no navegador."
+
+                        : "GPS indisponível. Tente novamente ao ar livre."
+
+                    );
+
+                }
+
+            },
+
+            {
+
+                enableHighAccuracy: true,
+
+                maximumAge: 0,
+
+                timeout: 30000
+
+            }
+
+        );
+
+        painel();
+
+    }
+
+    // BOTÃO INICIAR E PAUSAR
+
+    botao.onclick = () => {
+
+        if (ativo()) {
+
+            pausa(
+
+                v.inicio
+
+                ? "⏸ Viagem pausada."
+
+                : "Busca de localização cancelada."
+
+            );
+
+        } else {
+
+            iniciar();
+
+        }
+
+    };
+
+    // HISTÓRICO DE VIAGENS
+
+    function historico() {
+
+        lista.replaceChildren();
+
+        banco.historico.forEach((r, i) => {
+
+            lista.add(
+
+                new Option(
+
+                    new Date(r.inicio)
+                        .toLocaleString("pt-BR") +
+
+                    " • " +
+
+                    km(r),
+
+                    i
+
+                )
+
+            );
+
+        });
+
+        painel();
+
+    }
+
+    lista.onchange = () => {
+
+        const percurso =
+            banco.historico[lista.value];
+
+        mostrar(percurso);
+
+        dizer(
+
+            "Percurso selecionado • " +
+
+            km(percurso)
+
+        );
+
+    };
+
+    // FINALIZAR VIAGEM
+
+    $g("fim").onclick = () => {
+
+        if (
+
+            !confirm(
+
+                "Deseja finalizar e salvar este percurso?"
+
+            )
+
+        ) {
+
+            return;
+
+        }
+
+        parar();
+
+        const anterior = v;
+
+        banco.historico.unshift(v);
+
+        banco.ativo = v = novo();
+
+        if (!salvar()) {
+
+            banco.ativo = v =
+                banco.historico.shift();
+
+            painel();
+
+            return;
+
+        }
+
+        historico();
+
+        mostrar(anterior);
+
+        dizer(
+
+            "✅ Viagem finalizada e salva! Distância: " +
+
+            km(anterior)
+
+        );
+
+    };
+
+    // EXPORTAR PERCURSO
+
+    $g("baixar").onclick = () => {
+
+        const r =
+            banco.historico[lista.value];
+
+        const partes = [];
+
+        for (const p of r.pontos) {
+
+            if (p.novo) {
+
+                partes.push([]);
+
+            }
+
+            partes.at(-1).push(
+
+                [p.lng, p.lat]
+
+            );
+
+        }
+
+        const features = partes.map(c => ({
+
+            type: "Feature",
+
+            properties: {},
+
+            geometry: c.length === 1
+
+                ? {
+
+                    type: "Point",
+
+                    coordinates: c[0]
+
+                }
+
+                : {
+
+                    type: "LineString",
+
+                    coordinates: c
+
+                }
+
+        }));
+
+        const arquivo = {
+
+            type: "FeatureCollection",
+
+            inicio: r.inicio,
+
+            metros: r.m,
+
+            tempoMs: r.ms,
+
+            features
+
+        };
+
+        const a = document.createElement("a");
+
+        a.href = URL.createObjectURL(
+
+            new Blob(
+
+                [JSON.stringify(arquivo)],
+
+                {
+
+                    type: "application/geo+json"
+
+                }
+
+            )
+
+        );
+
+        a.download =
+
+            "RDG-" + r.inicio + ".geojson";
+
+        a.click();
+
+        setTimeout(
+
+            () => URL.revokeObjectURL(a.href),
+
+            30000
+
+        );
+
+    };
+
+    // PAUSAR AO SAIR DA PÁGINA
+
+    document.addEventListener(
+
+        "visibilitychange",
+
+        () => {
+
+            if (document.hidden && ativo()) {
+
+                pausa(
+
+                    "Gravação interrompida. Toque em Retomar para continuar."
+
+                );
+
+            }
+
+        }
+
+    );
+
+    window.onpagehide = () => {
+
+        if (ativo()) {
+
+            pausa("Viagem pausada.");
+
+        }
+
+    };
+
+    window.onpageshow = e => {
+
+        if (e.persisted) {
+
+            location.reload();
+
+        }
+
+    };
+
+    // PROTEGER ACESSO À CONTA
+
+    clienteSupabase.auth.onAuthStateChange(
+
+        (evento, sessao) => {
+
+            if (
+
+                evento === "SIGNED_OUT" ||
+
+                (sessao && sessao.user.id !== uid)
+
+            ) {
+
+                if (ativo()) parar();
+
+                document.querySelector(
+                    "main"
+                ).hidden = true;
+
+                location.replace("login.html");
+
+            }
+
+        }
+
+    );
+
+    // ATUALIZAR CRONÔMETRO
+
+    setInterval(() => {
+
+        if (inicio) {
+
+            painel();
+
+        }
+
+    }, 1000);
+
+    // SALVAMENTO AUTOMÁTICO
+
+    setInterval(() => {
+
+        if (inicio) {
+
+            v.ms = duracao();
+
+            inicio = Date.now();
+
+            salvar();
+
+        }
+
+    }, 10000);
+
+    // RECUPERAR VIAGENS
+
+    historico();
+
+    mostrar(
+
+        v.inicio
+
+        ? v
+
+        : banco.historico[0] || v
+
+    );
+
+    dizer(
+
+        v.inicio
+
+        ? "Percurso recuperado. Toque em Retomar."
+
+        : banco.historico.length
+
+        ? "Último percurso no mapa. Pronto para outra viagem."
+
+        : "🏍️ Pronto para uma nova aventura!"
+
+    );
+
+}
+
+// EXECUTAR APLICAÇÃO
+
+abrirGPS().catch(erro => {
+
+    console.error(erro);
+
+    dizer(
+
+        "Erro ao abrir o GPS. " +
+
+        erro.message
+
+    );
+
+});
+
+</script>
+
+</body>
+
+</html>

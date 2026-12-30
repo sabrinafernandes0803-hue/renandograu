@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Renan do Grau | Login</title>
+
+    <style>
+        @font-face {
+            font-family: Barlow;
+            src: url("Barlow.ttf");
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0e0f11;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 20px 8%;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: Barlow, Arial;
+            font-size: 26px;
+        }
+
+        .logo span {
+            color: #ffb516;
+        }
+
+        a {
+            color: #ffb516;
+            text-decoration: none;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .foto {
+            width: 45%;
+        }
+
+        .foto img {
+            width: 100%;
+            border-radius: 15px;
+        }
+
+        .login {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-family: Barlow, Arial;
+            font-size: 50px;
+            margin: 10px 0;
+        }
+
+        p {
+            color: #b7b7b7;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            background: #1c1d21;
+            border: 1px solid #414141;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: 2px solid #ffb516;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 18px;
+            border: none;
+            border-radius: 6px;
+            background: #ffb516;
+            color: #111;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #ffc84d;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .secundario {
+            background: transparent;
+            border: 1px solid #ffb516;
+            color: #ffb516;
+        }
+
+        .secundario:hover {
+            background: #292316;
+        }
+
+        .esqueci {
+            background: transparent;
+            color: #ffb516;
+            font-size: 14px;
+        }
+
+        .esqueci:hover {
+            background: transparent;
+            text-decoration: underline;
+        }
+
+        #mensagem {
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                margin: 15px auto;
+                gap: 20px;
+            }
+
+            .foto {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .foto img {
+                height: 220px;
+                object-fit: cover;
+                object-position: center 75%;
+            }
+
+            h1 {
+                font-size: 38px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <span>RDG</span> Renan do Grau
+        </div>
+
+        <a href="index.html">Voltar ao diário</a>
+    </header>
+
+    <main class="container">
+
+        <div class="foto">
+            <img src="capa.webp" alt="Renan e sua moto">
+        </div>
+
+        <section class="login">
+
+            <h1 id="titulo">Entrar</h1>
+
+            <p id="descricao">
+                Cada estrada, uma história.
+                Cada destino, uma lembrança.
+            </p>
+
+            <form id="formulario" hidden>
+
+                <label id="campoEmail">
+                    E-mail
+                    <input type="email"
+                           id="email"
+                           placeholder="Digite seu e-mail"
+                           autocomplete="email"
+                           required>
+                </label>
+
+                <label id="campoSenha">
+                    Senha
+                    <input type="password"
+                           id="senha"
+                           placeholder="Digite sua senha"
+                           autocomplete="current-password"
+                           required>
+                </label>
+
+                <label id="campoConfirmar" hidden>
+                    Confirmar senha
+                    <input type="password"
+                           id="confirmar"
+                           placeholder="Repita sua senha"
+                           autocomplete="new-password">
+                </label>
+
+                <button type="submit" id="acao">
+                    Entrar
+                </button>
+
+            </form>
+
+            <button class="secundario"
+                    id="alternar" hidden>
+                Criar conta
+            </button>
+
+            <button class="esqueci"
+                    id="recuperar" hidden>
+                Esqueci minha senha
+            </button>
+
+            <button id="sair" hidden>
+                Sair da conta
+            </button>
+
+            <p id="mensagem" role="status">
+                Verificando conexão...
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Biblioteca Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Arquivo que você já configurou -->
+    <script src="supabase.js"></script>
+
+    <script>
+        const buscar = id => document.getElementById(id);
+
+        const formulario = buscar("formulario");
+
+        let modo = "login";
+
+        const urlLogin = new URL(
+            "login.html",
+            window.location.href
+        ).href;
+
+        function mensagem(texto, erro = false) {
+            buscar("mensagem").textContent = texto;
+
+            buscar("mensagem").style.color =
+                erro ? "#ff7777" : "#64db92";
+        }
+
+        function mudarTela(novoModo) {
+            modo = novoModo;
+
+            const cadastro = modo === "cadastro";
+            const recuperar = modo === "recuperar";
+            const redefinir = modo === "redefinir";
+            const conectado = modo === "conectado";
+
+            const titulos = {
+                login: "Entrar",
+                cadastro: "Criar conta",
+                recuperar: "Recuperar senha",
+                redefinir: "Nova senha",
+                conectado: "Bem-vindo!"
+            };
+
+            const botoes = {
+                login: "Entrar",
+                cadastro: "Cadastrar",
+                recuperar: "Enviar link",
+                redefinir: "Salvar nova senha",
+                conectado: ""
+            };
+
+            buscar("titulo").textContent = titulos[modo];
+
+            buscar("acao").textContent = botoes[modo];
+
+            formulario.hidden = conectado;
+
+            buscar("campoEmail").hidden = redefinir;
+            buscar("email").disabled = redefinir;
+
+            buscar("campoSenha").hidden = recuperar;
+            buscar("senha").disabled = recuperar;
+
+            buscar("campoConfirmar").hidden =
+                !(cadastro || redefinir);
+
+            buscar("confirmar").required =
+                cadastro || redefinir;
+
+            buscar("senha").minLength =
+                cadastro || redefinir ? 8 : 1;
+
+            buscar("senha").autocomplete =
+                cadastro || redefinir
+                ? "new-password"
+                : "current-password";
+
+            buscar("alternar").hidden =
+                conectado || redefinir;
+
+            buscar("alternar").textContent =
+                modo === "login"
+                ? "Criar conta"
+                : "Voltar para login";
+
+            buscar("recuperar").hidden = modo !== "login";
+
+            buscar("sair").hidden =
+                !(conectado || redefinir);
+
+            buscar("senha").value = "";
+            buscar("confirmar").value = "";
+
+            mensagem("");
+        }
+
+        buscar("alternar").onclick = () => {
+            mudarTela(
+                modo === "login" ? "cadastro" : "login"
+            );
+        };
+
+        buscar("recuperar").onclick = () => {
+            mudarTela("recuperar");
+        };
+
+        formulario.addEventListener("submit", async (evento) => {
+
+            evento.preventDefault();
+
+            const email = buscar("email").value.trim();
+            const senha = buscar("senha").value;
+            const confirmar = buscar("confirmar").value;
+
+            if (modo === "cadastro" || modo === "redefinir") {
+
+                if (senha !== confirmar) {
+                    mensagem("As senhas não coincidem!", true);
+                    return;
+                }
+            }
+
+            buscar("acao").disabled = true;
+            mensagem("Aguarde...");
+
+            try {
+
+                // LOGIN
+                if (modo === "login") {
+
+                    const { data, error } =
+                        await clienteSupabase.auth.signInWithPassword({
+                            email,
+                            password: senha
+                        });
+
+                    if (error) throw error;
+
+                    mensagem("Login realizado com sucesso!");
+
+                        setTimeout(() => {
+                            window.location.replace("index.html");
+                        }, 1000);
+                    }
+
+                // CADASTRO
+                else if (modo === "cadastro") {
+
+                    const { data, error } =
+                        await clienteSupabase.auth.signUp({
+                            email,
+                            password: senha,
+                            options: {
+                                emailRedirectTo: urlLogin
+                            }
+                        });
+
+                    if (error) throw error;
+
+                    if (data.session) {
+
+                        mudarTela("conectado");
+                        mensagem("Conta criada com sucesso!");
+
+                    } else {
+
+                        mudarTela("login");
+
+                        mensagem(
+                            "Verifique seu e-mail para confirmar o cadastro."
+                        );
+                    }
+                }
+
+                // RECUPERAÇÃO DE SENHA
+                else if (modo === "recuperar") {
+
+                    const { error } =
+                        await clienteSupabase.auth.resetPasswordForEmail(
+                            email,
+                            {
+                                redirectTo: urlLogin
+                            }
+                        );
+
+                    if (error) throw error;
+
+                    mudarTela("login");
+
+                    mensagem(
+                        "Se a conta existir, verifique seu e-mail."
+                    );
+                }
+
+                // REDEFINIÇÃO DE SENHA
+                else if (modo === "redefinir") {
+
+                    const { error } =
+                        await clienteSupabase.auth.updateUser({
+                            password: senha
+                        });
+
+                    if (error) throw error;
+
+                    mudarTela("conectado");
+
+                    mensagem("Senha alterada com sucesso!");
+                }
+
+            } catch (erro) {
+
+                if (erro.code === "invalid_credentials") {
+
+                    mensagem("E-mail ou senha incorretos.", true);
+
+                } else if (erro.code === "email_not_confirmed") {
+
+                    mensagem("Confirme seu e-mail primeiro.", true);
+
+                } else {
+
+                    mensagem("Erro: " + erro.message, true);
+                }
+
+            } finally {
+
+                buscar("acao").disabled = false;
+            }
+        });
+
+        // SAIR DA CONTA
+        buscar("sair").onclick = async () => {
+
+            const { error } =
+                await clienteSupabase.auth.signOut({
+                    scope: "local"
+                });
+
+            if (error) {
+                mensagem(error.message, true);
+                return;
+            }
+
+            mudarTela("login");
+
+            mensagem("Você saiu da conta.");
+        };
+
+        // VERIFICAR SESSÃO
+        async function iniciar() {
+
+            if (typeof clienteSupabase === "undefined") {
+
+                mensagem(
+                    "Verifique o arquivo supabase.js",
+                    true
+                );
+
+                return;
+            }
+
+            const recuperacao = new URLSearchParams(
+                window.location.hash.slice(1)
+            ).get("type") === "recovery";
+
+            clienteSupabase.auth.onAuthStateChange(
+                (evento, sessao) => {
+
+                    if (evento === "PASSWORD_RECOVERY" && sessao) {
+                        mudarTela("redefinir");
+                    }
+
+                    if (evento === "SIGNED_OUT") {
+                        mudarTela("login");
+                    }
+                }
+            );
+
+            const { data, error } =
+                await clienteSupabase.auth.getSession();
+
+            if (error) {
+                mudarTela("login");
+                mensagem(error.message, true);
+                return;
+            }
+
+            if (data.session) {
+
+                if (recuperacao || modo === "redefinir") {
+
+                    mudarTela("redefinir");
+
+                } else {
+
+                    mudarTela("conectado");
+
+                    mensagem(
+                        "Conta conectada: " +
+                        data.session.user.email
+                    );
+                }
+
+            } else {
+
+                mudarTela("login");
+            }
+        }
+
+        iniciar();
+    </script>
+
+</body>
+</html>

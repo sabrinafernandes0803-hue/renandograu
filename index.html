@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<htm lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Renan do Grau | Diário de Viagens</title>
+
+    <!-- ARQUIVO DE ESTILIZAÇÃO -->
+    <link rel="stylesheet" href="estilo.css">
+
+    <!-- ESTILOS ADICIONAIS -->
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* VERIFICAÇÃO DE SESSÃO */
+
+        #aviso {
+            max-width: 420px;
+            margin: 15vh auto;
+            padding: 20px;
+            text-align: center;
+            color: #ffb516;
+            font-size: 20px;
+        }
+
+        #aviso a {
+            display: block;
+            margin-top: 20px;
+            color: #ffb516;
+        }
+
+        /* BOTÃO SAIR */
+
+        #sair {
+            width: auto;
+            display: inline-block;
+            margin: 0 0 0 14px;
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            background: transparent;
+            color: #ffb516;
+            border: 1px solid #ffb516;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #sair:hover {
+            background: #ffb516;
+            color: #111111;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 550px) {
+
+            header {
+                height: auto;
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 16px 0;
+            }
+
+            nav {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            nav a {
+                margin-left: 0;
+                font-size: 13px;
+            }
+
+            #sair {
+                margin-left: 0;
+                padding: 7px 14px;
+                font-size: 13px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ===================================== -->
+    <!-- VERIFICAÇÃO DA CONTA -->
+    <!-- ===================================== -->
+
+    <div id="aviso" role="status">
+        Verificando sua conta...
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <!-- SERÁ EXIBIDO APÓS VALIDAR A SESSÃO -->
+
+    <main hidden>
+
+        <!-- ===================================== -->
+        <!-- CABEÇALHO E MENU -->
+        <!-- ===================================== -->
+
+        <header>
+
+            <b>
+                <i>RDG</i> Renan do Grau
+            </b>
+
+            <nav>
+
+            <a href="#inicio">
+                Início
+            </a>
+
+            <a href="#viagens">
+                Viagens
+            </a>
+
+            <a href="mapa.html">
+                Mapa
+            </a>
+
+            <a href="#perfil">
+                Perfil
+            </a>
+
+            <button id="sair" type="button">
+                Sair
+            </button>
+
+        </nav>
+
+        </header>
+
+        <!-- ===================================== -->
+        <!-- PÁGINA INICIAL -->
+        <!-- ===================================== -->
+
+        <section id="home">
+
+            <!-- CAPA PRINCIPAL -->
+
+            <div class="hero" id="inicio">
+
+                <div>
+
+                    <h1>
+                        Meu diário sobre
+                        <br>
+                        duas rodas
+                    </h1>
+
+                    <p>
+                        As viagens de Renan Soares,
+                        pelas estradas que ele percorre
+                        e pelas fotos que traz de volta.
+                    </p>
+
+                    <div class="row">
+
+                        <button id="add" type="button" disabled>
+                            Nova viagem
+                        </button>
+
+                        <a class="alt" href="#viagens">
+                            Ver viagens
+                        </a>
+
+                        <a class="alt" href="gps.html">
+                            🏍️ Iniciar viagem
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- FOTO ORIGINAL DO RENAN -->
+
+                <img
+                    src="capa.webp"
+                    alt="Renan ao lado da moto, com a basílica ao fundo"
+                >
+
+            </div>
+
+            <!-- ===================================== -->
+            <!-- PERFIL DO MOTOCICLISTA -->
+            <!-- ===================================== -->
+
+            <div id="perfil" class="row">
+
+                <label class="avatar" for="avatar">
+                    + Foto
+                </label>
+
+                <input
+                    type="file"
+                    id="avatar"
+                    accept="image/*"
+                    hidden
+                >
+
+                <div>
+
+                    <h1>Renan Soares</h1>
+
+                    <p>
+
+                        <a
+                            href="https://www.instagram.com/renaansoaress_/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            @renaansoaress_
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- ===================================== -->
+            <!-- ESTATÍSTICAS DAS VIAGENS -->
+            <!-- ===================================== -->
+
+            <article id="stats">
+
+                <div>
+
+                    <strong id="count">
+                        0
+                    </strong>
+
+                    <small>
+                        VIAGENS
+                    </small>
+
+                </div>
+
+                <div>
+
+                    <strong id="km">
+                        0
+                    </strong>
+
+                    <small>
+                        KM INFORMADOS
+                    </small>
+
+                </div>
+
+                <div>
+
+                    <strong id="pics">
+                        0
+                    </strong>
+
+                    <small>
+                        FOTOS
+                    </small>
+
+                </div>
+
+            </article>
+
+            <!-- MENSAGEM DO SISTEMA -->
+
+            <p id="message" role="status">
+                Abrindo diário...
+            </p>
+
+            <!-- ===================================== -->
+            <!-- HISTÓRICO DE VIAGENS -->
+            <!-- ===================================== -->
+
+            <h2 id="viagens">
+                Minhas memórias
+            </h2>
+
+            <!-- CAMPO DE PESQUISA -->
+
+            <input
+                id="search"
+                type="search"
+                placeholder="Buscar viagem, cidade ou companhia"
+                aria-label="Buscar no diário"
+            >
+
+            <!-- VIAGENS CADASTRADAS -->
+
+            <div id="mem">
+
+                <p>
+                    Comece registrando uma viagem
+                    que você já fez.
+                </p>
+
+            </div>
+
+            <!-- ===================================== -->
+            <!-- CÓPIA DE SEGURANÇA -->
+            <!-- ===================================== -->
+
+            <details>
+
+                <summary>
+                    Cópia de segurança
+                </summary>
+
+                <p>
+                    O arquivo inclui as fotos e os relatos
+                    das suas viagens. Guarde em um lugar privado.
+                </p>
+
+                <button id="export" type="button">
+                    Baixar cópia
+                </button>
+
+                <label for="import">
+
+                    Importar cópia do diário
+
+                    <input
+                        id="import"
+                        type="file"
+                        accept=".json"
+                    >
+
+                </label>
+
+            </details>
+
+        </section>
+
+        <!-- ===================================== -->
+        <!-- FORMULÁRIO DE CADASTRO DE VIAGEM -->
+        <!-- ===================================== -->
+
+        <form hidden>
+
+            <h1>Nova viagem</h1>
+
+            <!-- NOME DA VIAGEM -->
+
+            <label>
+
+                Nome da viagem *
+
+                <input
+                    type="text"
+                    name="titulo"
+                    placeholder="Digite o nome da viagem"
+                    required
+                >
+
+            </label>
+
+            <!-- DATA DA VIAGEM -->
+
+            <label>
+
+                Data da viagem
+
+                <input
+                    type="date"
+                    name="dia"
+                >
+
+            </label>
+
+            <!-- CIDADES E DESTINOS -->
+
+            <div class="campo-cidades">
+
+                <label for="pesquisaCidade">
+                    Cidades e paradas
+                </label>
+
+                <input
+                    type="text"
+                    id="pesquisaCidade"
+                    placeholder="Digite o nome da cidade..."
+                    autocomplete="off"
+                >
+
+                <div
+                    id="sugestoesCidades"
+                    role="region"
+                    aria-label="Sugestões de cidades"
+                    hidden>
+                </div>
+
+                <div id="cidadesSelecionadas"></div>
+
+                <input
+                    type="hidden"
+                    name="paradas"
+                    id="paradas"
+                >
+
+                <small>
+                    Pesquise e selecione as cidades na ordem
+                    da viagem.
+                </small>
+
+                <small>
+                    Pesquisa por
+                    <a href="https://open-meteo.com/"
+                    target="_blank"
+                    rel="noopener">
+                        Open-Meteo
+                    </a>
+                </small>
+
+            </div>
+
+            <!-- QUILOMETRAGEM -->
+
+            <label>
+
+                Distância em km (opcional)
+
+                <input
+                    name="km"
+                    type="number"
+                    min="0"
+                    step="0.1"
+                    placeholder="Quilômetros percorridos"
+                >
+
+            </label>
+
+            <!-- COMPANHIA DA VIAGEM -->
+
+            <label>
+
+                Com quem você viajou?
+
+                <select name="grupo">
+
+                    <option value="">
+                        Selecione uma opção
+                    </option>
+
+                    <option value="Solo">
+                        Solo
+                    </option>
+
+                    <option value="Amigos">
+                        Amigos
+                    </option>
+
+                    <option value="Namorada">
+                        Namorada
+                    </option>
+
+                    <option value="Em grupo">
+                        Em grupo
+                    </option>
+
+                </select>
+
+            </label>
+
+            <!-- RELATO DA VIAGEM -->
+
+            <label>
+
+                O que vale lembrar dessa estrada?
+
+                <textarea
+                    name="relato"
+                    rows="6"
+                    placeholder="Conte como foi sua aventura..."
+                ></textarea>
+
+            </label>
+
+            <!-- UPLOAD DE FOTOS -->
+
+            <label>
+
+                Fotos da viagem
+
+                <input
+                    type="file"
+                    name="fotos"
+                    accept="image/*"
+                    multiple
+                >
+
+            </label>
+
+            <!-- PRÉ-VISUALIZAÇÃO DAS FOTOS -->
+
+            <div id="preview" class="grid">
+
+            </div>
+
+            <!-- BOTÕES DO FORMULÁRIO -->
+
+            <button type="submit">
+                Salvar no diário
+            </button>
+
+            <button type="button" id="back">
+                Voltar sem salvar
+            </button>
+
+        </form>
+
+        <!-- ===================================== -->
+        <!-- RODAPÉ -->
+        <!-- ===================================== -->
+
+        <footer>
+
+            <p>
+                Renan do Grau | Diário de Viagens
+            </p>
+
+            <p>
+                Cada estrada, uma história.
+                Cada destino, uma lembrança.
+            </p>
+
+            <p>
+                Dados armazenados neste navegador.
+                Faça uma cópia de segurança antes
+                de limpar os dados ou trocar de aparelho.
+            </p>
+
+        </footer>
+
+        <!-- ===================================== -->
+        <!-- VISUALIZAÇÃO DAS FOTOS AMPLIADAS -->
+        <!-- ===================================== -->
+
+        <dialog>
+
+            <img
+                id="full"
+                alt="Foto ampliada da viagem"
+            >
+
+            <button id="close" type="button">
+                Fechar
+            </button>
+
+        </dialog>
+
+    </main>
+        <!-- BIBLIOTECA SUPABASE -->
+
+       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+       <script src="supabase.js"></script>
+
+       <script src="cidades.js"></script>
+
+       <script src="sessao.js"></script>
+
+</body>
+
+</html>
